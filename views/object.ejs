@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title></title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+</head>
+<body>
+    <table >
+        <tr>
+            <th>Index</th>
+            <th>Nom</th>
+        </tr>
+        <% objects.data.forEach(object => { %>
+            <tr>
+                <td><%= object.id %></td>
+                <td><%= object.Name %></td>
+            </tr>
+        <% }); %>
+    </table>
+</body>
+</html>

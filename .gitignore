@@ -1,0 +1,11 @@
+# Project exclude paths
+/node_modules/
+/node_modules/cookie-parser/
+/node_modules/debug/
+/node_modules/debug/src/browser.js
+/node_modules/ejs/Jakefile
+/node_modules/ejs/LICENSE
+/node_modules/ejs/README.md
+/node_modules/express/
+/node_modules/http-errors/
+/node_modules/morgan/
