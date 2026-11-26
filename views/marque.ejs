@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title><%= title %> | Nods</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+  </head>
+  <body class="objects-page">
+    <main class="objects-shell">
+      <a class="back-link" href="<%= backUrl %>" aria-label="<%= backLabel %>">
+        <span aria-hidden="true">&larr;</span> <%= backLabel %>
+      </a>
+
+      <% if (brand) { %>
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Fiche marque</p>
+            <h1><%= brand.Name || title %></h1>
+            <p class="page-description">Toutes les informations disponibles sur cette marque.</p>
+          </div>
+        </header>
+
+        <section class="list-card" aria-labelledby="brand-heading">
+          <div class="list-toolbar">
+            <div>
+              <h2 id="brand-heading">Informations de la marque</h2>
+              <p>Détails enregistrés dans Strapi</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="objects-table detail-table">
+              <tbody>
+                <% Object.entries(brand)
+                  .filter(([key]) => !['id', 'documentId', 'createdAt', 'updatedAt', 'publishedAt'].includes(key))
+                  .forEach(([key, value]) => { %>
+                  <tr>
+                    <th scope="row"><%= key === 'Name' ? 'Marque' : key %></th>
+                    <td>
+                      <% if (value === null || value === undefined) { %>
+                        <span class="muted-value">—</span>
+                      <% } else if (typeof value === 'object') { %>
+                        <%= JSON.stringify(value) %>
+                      <% } else { %>
+                        <%= value %>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      <% } else { %>
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Votre espace de gestion</p>
+            <h1><%= title %></h1>
+            <p class="page-description">Retrouvez et parcourez vos éléments en un coup d’œil.</p>
+          </div>
+          <div class="record-count" aria-live="polite">
+            <span class="record-count-number"><%= objects.data.length %></span>
+            <span><%= objects.data.length === 1 ? 'élément' : 'éléments' %></span>
+          </div>
+        </header>
+
+        <section class="list-card" aria-labelledby="list-heading">
+          <div class="list-toolbar">
+            <div>
+              <h2 id="list-heading">Tous les éléments</h2>
+              <p>La liste complète de vos entrées</p>
+            </div>
+            <% if (objects.data.length > 0) { %>
+              <label class="search-field">
+                <span class="search-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Rechercher dans la liste</span>
+                <input id="object-search" type="search" placeholder="Rechercher…" autocomplete="off" />
+              </label>
+            <% } %>
+          </div>
+
+          <% if (objects.data.length > 0) { %>
+            <div class="table-scroll">
+              <table class="objects-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Index</th>
+                    <th scope="col">Nom</th>
+                  </tr>
+                </thead>
+                <tbody id="object-list">
+                  <% objects.data.forEach(object => { %>
+                    <tr>
+                      <td><span class="object-id">#<%= object.id %></span></td>
+                      <td class="object-name"><%= object.Name %></td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+            <p id="no-results" class="no-results" hidden>Aucun résultat pour cette recherche.</p>
+          <% } else { %>
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">⌕</span>
+              <h3>Aucun élément pour le moment</h3>
+              <p>Les éléments disponibles apparaîtront ici.</p>
+            </div>
+          <% } %>
+        </section>
+      <% } %>
+
+      <footer class="page-footer">Nods <span aria-hidden="true">·</span> Espace de gestion</footer>
+    </main>
+
+    <% if (!brand) { %>
+      <script src="/javascripts/object.js"></script>
+    <% } %>
+  </body>
+</html>

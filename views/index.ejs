@@ -1,11 +1,151 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
   <head>
-    <title><%= title %></title>
-    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title><%= title %> | Nods</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
   </head>
-  <body>
-    <h1><%= title %></h1>
-    <p>Welcome to <%= title %></p>
+  <body class="objects-page">
+    <main class="objects-shell">
+      <% if (!isHome) { %>
+        <a class="back-link" href="/">
+          <span aria-hidden="true">&larr;</span> Retour aux modèles
+        </a>
+      <% } %>
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Votre espace de gestion</p>
+          <h1><%= title %></h1>
+          <p class="page-description"><%= models ? 'Toutes les informations sur les voitures, leurs marques et leurs énergies.' : 'Toutes les marques disponibles.' %></p>
+        </div>
+        <div class="record-count">
+          <span class="record-count-number"><%= models ? models.length : brands.length %></span>
+          <span><%= models ? (models.length === 1 ? 'modèle' : 'modèles') : (brands.length === 1 ? 'marque' : 'marques') %></span>
+        </div>
+      </header>
+
+      <section class="list-card" aria-labelledby="list-heading">
+        <div class="list-toolbar">
+          <div>
+            <h2 id="list-heading"><%= models ? 'Toutes les voitures' : 'Toutes les marques' %></h2>
+            <p><%= models ? 'Cliquez sur le modèle pour consulter toutes les informations de la voiture' : 'Cliquez sur une marque pour voir sa fiche' %></p>
+          </div>
+          <% if ((models ? models.length : brands.length) > 0) { %>
+            <label class="search-field">
+              <span class="search-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Rechercher dans la liste</span>
+              <input id="object-search" type="search" placeholder="Rechercher…" autocomplete="off" />
+            </label>
+          <% } %>
+        </div>
+
+        <% if (models ? models.length > 0 : brands.length > 0) { %>
+          <% if (models) { %>
+            <% const hiddenColumns = ['id', 'documentId', 'createdAt', 'updatedAt', 'publishedAt'];
+            const columns = Object.keys(models[0]).filter(column => !hiddenColumns.includes(column)); %>
+            <div class="table-scroll">
+              <table class="objects-table">
+                <thead>
+                  <tr>
+                    <% columns.forEach(column => { %>
+                      <th scope="col">
+                        <% if (column === 'marque') { %>
+                          <a class="table-heading-link" href="/marque">Marque</a>
+                        <% } else { %>
+                          <%= ({ Name: 'Modèle', energies: 'Énergies', Description: 'Description' })[column] || column %>
+                        <% } %>
+                      </th>
+                    <% }); %>
+                  </tr>
+                </thead>
+                <tbody id="object-list">
+                  <% models.forEach(model => { %>
+                    <tr>
+                      <% columns.forEach(column => {
+                        const value = model[column];
+                      %>
+                        <td>
+                          <% if (column === 'Name' && model.documentId) { %>
+                            <a class="brand-link" href="/modeles/<%= encodeURIComponent(model.documentId) %>"><%= value || 'Sans nom' %></a>
+                          <% } else if (column === 'marque' && value && value.documentId) { %>
+                            <a class="brand-link" href="/marque/<%= encodeURIComponent(value.documentId) %>?source=modele"><%= value.Name || 'Sans nom' %></a>
+                          <% } else if (column === 'energies' && Array.isArray(value)) { %>
+                            <% if (value.length > 0) { %>
+                              <% value.forEach((energy, index) => { %>
+                                <% if (energy.documentId) { %>
+                                  <a class="brand-link" href="/energies/<%= encodeURIComponent(energy.documentId) %>?source=voiture"><%= energy.Name || 'Sans nom' %></a>
+                                <% } else { %>
+                                  <%= energy.Name || 'Sans nom' %>
+                                <% } %><%= index < value.length - 1 ? ', ' : '' %>
+                              <% }); %>
+                            <% } else { %>
+                              <span class="muted-value">—</span>
+                            <% } %>
+                          <% } else if (value === null || value === undefined) { %>
+                            <span class="muted-value">—</span>
+                          <% } else if (typeof value === 'object') { %>
+                            <%= JSON.stringify(value) %>
+                          <% } else { %>
+                            <%= value %>
+                          <% } %>
+                        </td>
+                      <% }); %>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } else {
+          const columns = Object.keys(brands[0]);
+          %>
+          <div class="table-scroll">
+            <table class="objects-table">
+              <thead>
+                <tr>
+                  <% columns.forEach(column => { %>
+                    <th scope="col"><%= column === 'Name' ? 'Marque' : column %></th>
+                  <% }); %>
+                </tr>
+              </thead>
+              <tbody id="object-list">
+                <% brands.forEach(brand => { %>
+                  <tr>
+                    <% columns.forEach(column => {
+                      const value = brand[column];
+                    %>
+                      <td>
+                        <% if (column === 'Name' && brand.documentId) { %>
+                          <a class="brand-link" href="/objects/<%= encodeURIComponent(brand.documentId) %>?source=marque"><%= value || 'Sans nom' %></a>
+                        <% } else if (value === null || value === undefined) { %>
+                          <span class="muted-value">—</span>
+                        <% } else if (typeof value === 'object') { %>
+                          <%= JSON.stringify(value) %>
+                        <% } else { %>
+                          <%= value %>
+                        <% } %>
+                      </td>
+                    <% }); %>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <% } %>
+          <p id="no-results" class="no-results" hidden>Aucun résultat pour cette recherche.</p>
+        <% } else { %>
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <h3><%= models ? 'Aucun modèle pour le moment' : 'Aucune marque pour le moment' %></h3>
+            <p><%= models ? 'Les modèles disponibles apparaîtront ici.' : 'Les marques disponibles apparaîtront ici.' %></p>
+          </div>
+        <% } %>
+      </section>
+
+      <footer class="page-footer">Nods <span aria-hidden="true">·</span> Espace de gestion</footer>
+    </main>
+
+    <script src="/javascripts/object.js"></script>
   </body>
 </html>

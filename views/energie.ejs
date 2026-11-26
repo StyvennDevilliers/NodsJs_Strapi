@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title><%= title %> | Nods</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+  </head>
+  <body class="objects-page">
+    <main class="objects-shell">
+      <a class="back-link" href="<%= backUrl %>">
+        <span aria-hidden="true">&larr;</span> <%= backLabel %>
+      </a>
+
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Fiche énergie</p>
+          <h1><%= energy.Name || title %></h1>
+          <p class="page-description">Toutes les informations disponibles sur cette énergie.</p>
+        </div>
+      </header>
+
+      <section class="list-card" aria-labelledby="energy-heading">
+        <div class="list-toolbar">
+          <div>
+            <h2 id="energy-heading">Informations de l’énergie</h2>
+            <p>Détails enregistrés dans Strapi</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="objects-table detail-table">
+            <tbody>
+              <% Object.entries(energy)
+                .filter(([key]) => !['id', 'documentId', 'createdAt', 'updatedAt', 'publishedAt'].includes(key))
+                .forEach(([key, value]) => { %>
+                  <tr>
+                    <th scope="row"><%= key === 'Name' ? 'Énergie' : key %></th>
+                    <td>
+                      <% if (value === null || value === undefined) { %>
+                        <span class="muted-value">—</span>
+                      <% } else if (typeof value === 'object') { %>
+                        <%= JSON.stringify(value) %>
+                      <% } else { %>
+                        <%= value %>
+                      <% } %>
+                    </td>
+                  </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="page-footer">Nods <span aria-hidden="true">·</span> Espace de gestion</footer>
+    </main>
+  </body>
+</html>
