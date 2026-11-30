@@ -1,0 +1,57 @@
+<%
+  const items = Array.isArray(brands) ? brands : [];
+%>
+<%-include("header")%>
+  <body>
+    <nav class="blue darken-3">
+      <div class="nav-wrapper container">
+        <a href="/" class="brand-logo">Nods</a>
+        <ul class="right">
+          <li><a href="/modele">Voitures</a></li>
+          <li class="active"><a href="/marque" aria-current="page">Marques</a></li>
+          <li><a href="/energies">Énergies</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="container page-content">
+      <header class="page-heading">
+        <div>
+          <h1>Marques</h1>
+          <p>Retrouvez toutes les marques disponibles.</p>
+        </div>
+        <div>
+          <span class="new badge blue" data-badge-caption="<%= items.length === 1 ? 'marque' : 'marques' %>"><%= items.length %></span>
+          <a class="btn waves-effect waves-light blue darken-3" href="/ajouter_marque">
+            Ajouter <i class="material-icons right">add</i>
+          </a>
+        </div>
+      </header>
+
+      <% if (items.length) { %>
+        <section class="row" aria-label="Liste des marques">
+          <% items.forEach(brand => { %>
+            <article class="col s12 m6 l4">
+              <div class="card brand-card z-depth-1">
+                <div class="card-content">
+                  <span class="brand-icon" aria-hidden="true"><i class="material-icons">store</i></span>
+                  <div>
+                    <h2><%= brand.Name || 'Marque sans nom' %></h2>
+                    <% if (brand.Description) { %>
+                      <p class="brand-description"><%= brand.Description %></p>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            </article>
+          <% }); %>
+        </section>
+      <% } else { %>
+        <section class="empty-state" aria-live="polite">
+          <i class="material-icons" aria-hidden="true">store</i>
+          <h2 class="flow-text">Aucune marque pour le moment</h2>
+          <p class="grey-text text-darken-1">Les marques disponibles apparaîtront ici.</p>
+        </section>
+      <% } %>
+    </main>
+<%-include("footer")%>

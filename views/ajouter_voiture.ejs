@@ -1,0 +1,86 @@
+<%
+  const brandItems = Array.isArray(brands) ? brands : [];
+  const energyItems = Array.isArray(energies) ? energies : [];
+%>
+<%-include("header")%>>
+  <body>
+    <nav class="blue darken-3">
+      <div class="nav-wrapper container">
+        <a href="/" class="brand-logo">Nods</a>
+        <ul class="right">
+          <li><a href="/modele">Voitures</a></li>
+          <li><a href="/marque">Marques</a></li>
+          <li><a href="/energies">Énergies</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="container page-content">
+      <header class="page-heading">
+        <h1>Ajouter une voiture</h1>
+        <p>Renseignez le modèle et ses informations.</p>
+      </header>
+
+      <form class="card-panel form-card z-depth-1" action="/ajouter_voiture" method="post">
+        <% if (error) { %>
+          <p class="error-message" role="alert"><%= error %></p>
+        <% } %>
+
+        <div class="input-field">
+          <i class="material-icons prefix">directions_car</i>
+          <input id="Name" name="Name" type="text" maxlength="255" required />
+          <label for="Name">Nom du modèle</label>
+        </div>
+
+        <div class="input-field">
+          <i class="material-icons prefix">store</i>
+          <select id="marque" name="marque">
+            <option value="" selected>Aucune marque</option>
+            <% brandItems.forEach(brand => {
+              const details = brand.attributes || brand;
+              const identifier = brand.documentId || brand.id || details.documentId || details.id;
+            %>
+              <% if (identifier !== undefined && identifier !== null) { %>
+                <option value="<%= identifier %>"><%= details.Name || 'Marque sans nom' %></option>
+              <% } %>
+            <% }); %>
+          </select>
+          <label for="marque">Marque</label>
+          <% if (!brandItems.length) { %>
+            <p class="form-help">Aucune marque n’est disponible. Vous pouvez d’abord <a href="/ajouter_marque">en ajouter une</a>.</p>
+          <% } %>
+        </div>
+
+        <div class="input-field">
+          <i class="material-icons prefix">local_gas_station</i>
+          <select id="energies" name="energies" multiple>
+            <% energyItems.forEach(energy => {
+              const details = energy.attributes || energy;
+              const identifier = energy.documentId || energy.id || details.documentId || details.id;
+            %>
+              <% if (identifier !== undefined && identifier !== null) { %>
+                <option value="<%= identifier %>"><%= details.Name || 'Énergie sans nom' %></option>
+              <% } %>
+            <% }); %>
+          </select>
+          <label for="energies">Énergies</label>
+          <% if (!energyItems.length) { %>
+            <p class="form-help">Aucune énergie n’est disponible. Vous pouvez d’abord <a href="/ajouter_energie">en ajouter une</a>.</p>
+          <% } %>
+        </div>
+
+        <div class="input-field">
+          <i class="material-icons prefix">description</i>
+          <textarea id="Description" name="Description" class="materialize-textarea" maxlength="2000"></textarea>
+          <label for="Description">Description (facultative)</label>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn waves-effect waves-light blue darken-3" type="submit">
+            Ajouter <i class="material-icons right">add</i>
+          </button>
+          <a class="btn-flat" href="/modele">Annuler</a>
+        </div>
+      </form>
+    </main>
+<%-include("footer")%>

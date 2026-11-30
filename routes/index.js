@@ -1,51 +1,36 @@
 var express = require('express');
 var router = express.Router();
 
-async function getCollection(collection) {
-  const entries = [];
-  let page = 1;
-  let pageCount = 1;
+const strapiUrl = 'http://localhost:1337/api';
 
-  while (page <= pageCount) {
-    const query = new URLSearchParams({
-      populate: '*',
-      'pagination[page]': String(page),
-      'pagination[pageSize]': '100'
-    });
-    const response = await fetch(`http://localhost:1337/api/${collection}?${query}`);
 
-    if (!response.ok) {
-      throw new Error(`Impossible de charger ${collection} depuis Strapi (${response.status}).`);
-    }
-
-    const result = await response.json();
-
-    if (!Array.isArray(result.data)) {
-      throw new Error(`La réponse de Strapi ne contient pas de liste pour ${collection}.`);
-    }
-
-    entries.push(...result.data);
-    pageCount = result.meta && result.meta.pagination
-      ? result.meta.pagination.pageCount
-      : page;
-    page += 1;
-  }
-
-  return entries;
-}
 
 router.get('/', async function(req, res, next) {
   try {
-    const models = await getCollection('Modeles');
-    res.render('index', { title: 'Voitures', models, brands: null, isHome: true });
+    const response = await fetch('http://localhost:1337/api/Modeles?populate=*');
+
+    const result = await response.json();
+    if (!Array.isArray(result.data)) {
+      throw new Error('La réponse de Strapi ne contient pas de liste de modèles.');
+    }
+
+    const models = result.data;
+    res.render('voitures', { models });
   } catch (error) {
     next(error);
   }
 });
 router.get('/modele', async function(req, res, next) {
   try {
-    const models = await getCollection('Modeles');
-    res.render('index', { title: 'Modèles', models, brands: null, isHome: false });
+    const response = await fetch('http://localhost:1337/api/Modeles?populate=*');
+
+    const result = await response.json();
+    if (!Array.isArray(result.data)) {
+      throw new Error('La réponse de Strapi ne contient pas de liste de modèles.');
+    }
+
+    const models = result.data;
+    res.render('voitures', { models });
   } catch (error) {
     next(error);
   }
@@ -53,105 +38,64 @@ router.get('/modele', async function(req, res, next) {
 
 router.get('/marque', async function(req, res, next) {
   try {
-    const brands = await getCollection('Marques');
-    res.render('index', { title: 'Marques', models: null, brands, isHome: false });
+    const response = await fetch('http://localhost:1337/api/Marques?populate=*');
+
+    const result = await response.json();
+    if (!Array.isArray(result.data)) {
+      throw new Error('La réponse de Strapi ne contient pas de liste de marques.');
+    }
+
+    const brands = result.data;
+    res.render('marques', { brands });
   } catch (error) {
     next(error);
   }
 });
 
-router.get('/modeles/:documentId', async function(req, res, next) {
+router.get('/energies', async function(req, res, next) {
   try {
-    const response = await fetch(
-      `http://localhost:1337/api/Modeles/${encodeURIComponent(req.params.documentId)}?populate=*`
-    );
-
-    if (response.status === 404) {
-      return next();
-    }
-
-    if (!response.ok) {
-      throw new Error(`Impossible de charger le modèle depuis Strapi (${response.status}).`);
-    }
+    const response = await fetch('http://localhost:1337/api/Energies?populate=*');
 
     const result = await response.json();
-
-    if (!result.data) {
-      return next();
+    if (!Array.isArray(result.data)) {
+      throw new Error('La réponse de Strapi ne contient pas de liste d’énergies.');
     }
 
-    res.render('modele', {
-      model: result.data,
-      title: result.data.Name || 'Voiture'
-    });
+    const energies = result.data;
+    res.render('energies', { energies });
   } catch (error) {
     next(error);
   }
 });
 
-router.get('/energies/:documentId', async function(req, res, next) {
+router.get('/ajouter_voiture', async function(req, res, next) {
   try {
-    const response = await fetch(
-      `http://localhost:1337/api/Energies/${encodeURIComponent(req.params.documentId)}`
-    );
-
-    if (response.status === 404) {
-      return next();
-    }
-
-    if (!response.ok) {
-      throw new Error(`Impossible de charger l'énergie depuis Strapi (${response.status}).`);
-    }
-
-    const result = await response.json();
-
-    if (!result.data) {
-      return next();
-    }
-
-    const modelDocumentId = typeof req.query.model === 'string' ? req.query.model : '';
-    const backToModel = req.query.source === 'modele' && /^[\w-]+$/.test(modelDocumentId);
-
-    res.render('energie', {
-      energy: result.data,
-      title: result.data.Name || 'Énergie',
-      backUrl: backToModel ? `/modeles/${encodeURIComponent(modelDocumentId)}` : '/',
-      backLabel: backToModel ? 'Retour au modèle' : 'Retour aux voitures'
-    });
+    const energies = await fetch('http://localhost:1337/api/Energies?populate=*');
+    const brands = await fetch('http://localhost:1337/api/Marques?populate=*');
+    res.render('ajouter_voiture', { brands, energies, error: null });
   } catch (error) {
     next(error);
   }
 });
 
-router.get('/marque/:documentId', async function(req, res, next) {
-  try {
-    const response = await fetch(
-      `http://localhost:1337/api/Marques/${encodeURIComponent(req.params.documentId)}`
-    );
+router.get('/ajouter_marque', function(req, res) {
+  res.render('ajouter_marque', { error: null });
+});
 
-    if (response.status === 404) {
-      return next();
-    }
+router.get('/ajouter_energie', function(req, res) {
+  res.render('ajouter_energie', { error: null });
+});
 
-    if (!response.ok) {
-      throw new Error(`Impossible de charger la marque depuis Strapi (${response.status}).`);
-    }
+router.post('/ajouter_voiture', async function(req, res, next) {
 
-    const result = await response.json();
+});
 
-    if (!result.data) {
-      return next();
-    }
+router.post('/ajouter_marque', async function(req, res, next) {
 
-    res.render('marque', {
-      brand: result.data,
-      title: result.data.Name || 'Marque',
-      backUrl: req.query.source === 'marque' ? '/marque' : '/',
-      backLabel: req.query.source === 'marque' ? 'Retour aux marques' : 'Retour aux modèles'
-    });
-  } catch (error) {
-    next(error);
-  }
+});
+
+router.post('/ajouter_energie', async function(req, res, next) {
+
 });
 
 module.exports = router;

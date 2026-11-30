@@ -1,0 +1,77 @@
+<%
+  const items = Array.isArray(models) ? models : [];
+  const relationItems = value => {
+    if (!value) return [];
+    const related = value.data !== undefined ? value.data : value;
+    const values = Array.isArray(related) ? related : [related];
+    return values.filter(Boolean).map(item => item.attributes || item);
+  };
+  const relationName = value => {
+    const related = relationItems(value);
+    return related.map(item => item.Name || 'Sans nom').join(', ');
+  };
+%>
+<%-include("header")%>
+  <body>
+    <nav class="blue darken-3">
+      <div class="nav-wrapper container">
+        <a href="/" class="brand-logo">Nods</a>
+        <ul class="right">
+          <li class="active"><a href="/modele" aria-current="page">Voitures</a></li>
+          <li><a href="/marque">Marques</a></li>
+          <li><a href="/energies">Énergies</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="container page-content">
+      <header class="page-heading">
+        <div>
+          <h1>Voitures</h1>
+          <p>Consultez les modèles, leurs marques et leurs énergies.</p>
+        </div>
+        <div>
+          <span class="new badge blue" data-badge-caption="<%= items.length === 1 ? 'voiture' : 'voitures' %>"><%= items.length %></span>
+          <a class="btn waves-effect waves-light blue darken-3" href="/ajouter_voiture">
+            Ajouter <i class="material-icons right">add</i>
+          </a>
+        </div>
+      </header>
+
+      <% if (items.length) { %>
+        <section class="row" aria-label="Liste des voitures">
+          <% items.forEach(model => {
+            const details = model.attributes || model;
+            const brandName = relationName(details.marque);
+            const energyNames = relationName(details.energies);
+          %>
+            <article class="col s12 m6 l4">
+              <div class="card car-card z-depth-1">
+                <div class="card-content">
+                  <div class="car-title">
+                    <span class="car-icon" aria-hidden="true"><i class="material-icons">directions_car</i></span>
+                    <h2><%= details.Name || 'Modèle sans nom' %></h2>
+                  </div>
+                  <% if (brandName) { %>
+                    <p class="car-detail"><i class="material-icons" aria-hidden="true">store</i><span><%= brandName %></span></p>
+                  <% } %>
+                  <% if (energyNames) { %>
+                    <p class="car-detail"><i class="material-icons" aria-hidden="true">local_gas_station</i><span><%= energyNames %></span></p>
+                  <% } %>
+                  <% if (details.Description) { %>
+                    <p class="car-detail"><i class="material-icons" aria-hidden="true">info_outline</i><span><%= details.Description %></span></p>
+                  <% } %>
+                </div>
+              </div>
+            </article>
+          <% }); %>
+        </section>
+      <% } else { %>
+        <section class="empty-state" aria-live="polite">
+          <i class="material-icons" aria-hidden="true">directions_car</i>
+          <h2 class="flow-text">Aucune voiture pour le moment</h2>
+          <p class="grey-text text-darken-1">Les modèles disponibles apparaîtront ici.</p>
+        </section>
+      <% } %>
+    </main>
+<%-include("footer")%>
