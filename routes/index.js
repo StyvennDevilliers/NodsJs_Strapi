@@ -78,8 +78,9 @@ router.get('/ajouter_voiture', async function(req, res, next) {
   }
 });
 
-router.get('/ajouter_marque', function(req, res) {
-  res.render('ajouter_marque', { error: null });
+router.get('/ajouter_marque', async function(req, res) {
+  const energies = await fetch('http://localhost:1337/api/Energies?populate=*');
+  res.render('ajouter_marque', {energies:energies, error: null });
 });
 
 router.get('/ajouter_energie', function(req, res) {
