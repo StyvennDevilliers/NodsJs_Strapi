@@ -2,7 +2,7 @@
   const brandItems = Array.isArray(brands) ? brands : [];
   const energyItems = Array.isArray(energies) ? energies : [];
 %>
-<%-include("header")%>>
+<%-include("header")%>
   <body>
     <nav class="blue darken-3">
       <div class="nav-wrapper container">
@@ -37,12 +37,10 @@
           <select id="marque" name="marque">
             <option value="" selected>Aucune marque</option>
             <% brandItems.forEach(brand => {
-              const details = brand.attributes || brand;
-              const identifier = brand.documentId || brand.id || details.documentId || details.id;
+              const details = brand;
+              const identifier = details.documentId;
             %>
-              <% if (identifier !== undefined && identifier !== null) { %>
                 <option value="<%= identifier %>"><%= details.Name || 'Marque sans nom' %></option>
-              <% } %>
             <% }); %>
           </select>
           <label for="marque">Marque</label>
@@ -55,12 +53,10 @@
           <i class="material-icons prefix">local_gas_station</i>
           <select id="energies" name="energies" multiple>
             <% energyItems.forEach(energy => {
-              const details = energy.attributes || energy;
-              const identifier = energy.documentId || energy.id || details.documentId || details.id;
+              const details = energy;
+              const identifier = energy.documentId;
             %>
-              <% if (identifier !== undefined && identifier !== null) { %>
                 <option value="<%= identifier %>"><%= details.Name || 'Énergie sans nom' %></option>
-              <% } %>
             <% }); %>
           </select>
           <label for="energies">Énergies</label>

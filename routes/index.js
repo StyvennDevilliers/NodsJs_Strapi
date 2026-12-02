@@ -7,7 +7,7 @@ const strapiUrl = 'http://localhost:1337/api';
 
 router.get('/', async function(req, res, next) {
   try {
-    const response = await fetch('http://localhost:1337/api/Modeles?populate=*');
+    const response = await fetch(strapiUrl + '/Modeles?populate=*');
 
     const result = await response.json();
     if (!Array.isArray(result.data)) {
@@ -22,7 +22,7 @@ router.get('/', async function(req, res, next) {
 });
 router.get('/modele', async function(req, res, next) {
   try {
-    const response = await fetch('http://localhost:1337/api/Modeles?populate=*');
+    const response = await fetch(strapiUrl + '/Modeles?populate=*');
 
     const result = await response.json();
     if (!Array.isArray(result.data)) {
@@ -38,7 +38,7 @@ router.get('/modele', async function(req, res, next) {
 
 router.get('/marque', async function(req, res, next) {
   try {
-    const response = await fetch('http://localhost:1337/api/Marques?populate=*');
+    const response = await fetch(strapiUrl + '/Marques?populate=*');
 
     const result = await response.json();
     if (!Array.isArray(result.data)) {
@@ -54,7 +54,7 @@ router.get('/marque', async function(req, res, next) {
 
 router.get('/energies', async function(req, res, next) {
   try {
-    const response = await fetch('http://localhost:1337/api/Energies?populate=*');
+    const response = await fetch(strapiUrl + '/Energies?populate=*');
 
     const result = await response.json();
     if (!Array.isArray(result.data)) {
@@ -70,13 +70,58 @@ router.get('/energies', async function(req, res, next) {
 
 router.get('/ajouter_voiture', async function(req, res, next) {
   try {
-    const energies = await fetch('http://localhost:1337/api/Energies?populate=*');
-    const brands = await fetch('http://localhost:1337/api/Marques?populate=*');
-    res.render('ajouter_voiture', { brands, energies, error: null });
+    const [energyResponse, brandResponse] = await Promise.all([
+      fetch(strapiUrl + '/Energies?populate=*'),
+      fetch(strapiUrl + '/Marques?populate=*')
+    ]);
+    const [energyResult, brandResult] = await Promise.all([
+      energyResponse.json(),
+      brandResponse.json()
+    ]);
+
+    if (!Array.isArray(energyResult.data) || !Array.isArray(brandResult.data)) {
+      throw new Error('La réponse de Strapi ne contient pas de liste de marques ou d’énergies.');
+    }
+
+    res.render('ajouter_voiture', {
+      brands: brandResult.data,
+      energies: energyResult.data,
+      error: null
+    });
   } catch (error) {
     next(error);
   }
 });
+router.post('/ajouter_voiture', async function(req, res, next) {
+  try {
+    const { Name, marque, energies, Description } = req.body;
+    const energyIds = (Array.isArray(energies) ? energies : [energies])
+      .filter(Boolean);
+
+    const data = {
+      Name,
+      marque:marque,
+      energies: energyIds,
+      Description
+    };
+    console.log(JSON.stringify({ data }));
+
+    const createResponse = await fetch(strapiUrl+'/Modeles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data })
+    });
+    if (!createResponse.ok) {
+      const errorDetails = await createResponse.text();
+      throw new Error(`Impossible de créer la voiture (${createResponse.status}): ${errorDetails}`);
+    }
+
+    res.redirect('/modele');
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.get('/ajouter_marque', async function(req, res) {
   res.render('ajouter_marque',  { error: null });
 })
@@ -128,23 +173,10 @@ router.post('/ajouter_energie', async function(req, res) {
             Description:Description
           }
     })
-  }).then(
-      res.redirect(`/energies`))
+  }).then(res.redirect(`/energies`))
       .catch((error) => {
         console.error(error);
       })
-});
-
-router.post('/ajouter_voiture', async function(req, res, next) {
-
-});
-
-router.post('/ajouter_marque', async function(req, res, next) {
-
-});
-
-router.post('/ajouter_energie', async function(req, res, next) {
-
 });
 
 module.exports = router;
