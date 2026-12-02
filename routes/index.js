@@ -77,14 +77,62 @@ router.get('/ajouter_voiture', async function(req, res, next) {
     next(error);
   }
 });
-
 router.get('/ajouter_marque', async function(req, res) {
-  const energies = await fetch('http://localhost:1337/api/Energies?populate=*');
-  res.render('ajouter_marque', {energies:energies, error: null });
+  res.render('ajouter_marque',  { error: null });
+})
+router.post('/ajouter_marque', async function(req, res) {
+  const {Name,Description} = req.body;
+  console.log(Name,Description);
+  var v = JSON.stringify({data:
+      {
+        Name:Name,
+        Description:Description
+      }
+  })
+  await fetch('http://localhost:1337/api/Marques',{
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({data:
+          {
+            Name:Name,
+            Description:Description
+          }
+    })
+  }).then(
+      res.redirect(`/marque`))
+      .catch((error) => {
+        console.error(error);
+  })
+
 });
 
 router.get('/ajouter_energie', function(req, res) {
   res.render('ajouter_energie', { error: null });
+});
+
+router.post('/ajouter_energie', async function(req, res) {
+  const {Name,Description} = req.body;
+  console.log(Name,Description);
+  var v = JSON.stringify({data:
+        {
+          Name:Name,
+          Description:Description
+        }
+  })
+  await fetch('http://localhost:1337/api/Energies',{
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({data:
+          {
+            Name:Name,
+            Description:Description
+          }
+    })
+  }).then(
+      res.redirect(`/energies`))
+      .catch((error) => {
+        console.error(error);
+      })
 });
 
 router.post('/ajouter_voiture', async function(req, res, next) {
