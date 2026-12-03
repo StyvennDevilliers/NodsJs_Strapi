@@ -31,16 +31,15 @@
       <% if (items.length) { %>
         <section class="row" aria-label="Liste des énergies">
           <% items.forEach(energy => {
-            const details = energy.attributes || energy;
           %>
             <article class="col s12 m6 l4">
               <div class="card energy-card z-depth-1">
                 <div class="card-content">
                   <span class="energy-icon" aria-hidden="true"><i class="material-icons">local_gas_station</i></span>
                   <div>
-                    <h2><%= details.Name || 'Énergie sans nom' %></h2>
-                    <% if (details.Description) { %>
-                      <p class="energy-description"><%= details.Description %></p>
+                    <h2><%= energy.Name || 'Énergie sans nom' %></h2>
+                    <% if (energy.Description) { %>
+                      <p class="energy-description"><%= energy.Description %></p>
                     <% } %>
                   </div>
                 </div>

@@ -106,15 +106,11 @@ router.post('/ajouter_voiture', async function(req, res, next) {
     };
     console.log(JSON.stringify({ data }));
 
-    const createResponse = await fetch(strapiUrl+'/Modeles', {
+    await fetch(strapiUrl+'/Modeles', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ data })
     });
-    if (!createResponse.ok) {
-      const errorDetails = await createResponse.text();
-      throw new Error(`Impossible de créer la voiture (${createResponse.status}): ${errorDetails}`);
-    }
 
     res.redirect('/modele');
   } catch (error) {
