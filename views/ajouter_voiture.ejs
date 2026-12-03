@@ -34,7 +34,7 @@
 
         <div class="input-field">
           <i class="material-icons prefix">store</i>
-          <select id="marque" name="marque">
+          <select id="marque" name="marque" required>
             <option value="" selected>Aucune marque</option>
             <% brandItems.forEach(brand => {
               const details = brand;
@@ -51,7 +51,7 @@
 
         <div class="input-field">
           <i class="material-icons prefix">local_gas_station</i>
-          <select id="energies" name="energies" multiple>
+          <select id="energies" name="energies" multiple required>
             <% energyItems.forEach(energy => {
               const details = energy;
               const identifier = energy.documentId;
