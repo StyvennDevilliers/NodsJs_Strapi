@@ -43,6 +43,16 @@
                     <% } %>
                   </div>
                 </div>
+                <div class="card-action">
+                  <a href="/modifier_energie/<%= encodeURIComponent(energy.documentId || energy.id) %>" class="blue-text text-darken-3">
+                    <i class="material-icons left">edit</i>Modifier
+                  </a>
+                  <form action="/supprimer_energie/<%= encodeURIComponent(energy.documentId || energy.id) %>" method="post" class="card-delete-form" onsubmit="return confirm('Supprimer cette énergie ?');">
+                    <button type="submit" class="btn-flat red-text text-darken-1">
+                      <i class="material-icons left">delete</i>Supprimer
+                    </button>
+                  </form>
+                </div>
               </div>
             </article>
           <% }); %>

@@ -62,6 +62,16 @@
                     <p class="car-detail"><i class="material-icons" aria-hidden="true">info_outline</i><span><%= details.Description %></span></p>
                   <% } %>
                 </div>
+                <div class="card-action">
+                  <a href="/modifier_voiture/<%= encodeURIComponent(model.documentId || model.id) %>" class="blue-text text-darken-3">
+                    <i class="material-icons left">edit</i>Modifier
+                  </a>
+                  <form action="/supprimer_voiture/<%= encodeURIComponent(model.documentId || model.id) %>" method="post" class="card-delete-form" onsubmit="return confirm('Supprimer cette voiture ?');">
+                    <button type="submit" class="btn-flat red-text text-darken-1">
+                      <i class="material-icons left">delete</i>Supprimer
+                    </button>
+                  </form>
+                </div>
               </div>
             </article>
           <% }); %>

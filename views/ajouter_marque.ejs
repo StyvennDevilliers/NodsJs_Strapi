@@ -13,27 +13,28 @@
 
     <main class="container page-content">
       <header class="page-heading">
-        <h1>Ajouter une marque</h1>
-        <p>Ajoutez une marque à votre catalogue.</p>
+        <h1><%= typeof editing !== 'undefined' && editing ? 'Modifier la marque' : 'Ajouter une marque' %></h1>
+        <p><%= typeof editing !== 'undefined' && editing ? 'Modifiez les informations de la marque.' : 'Ajoutez une marque à votre catalogue.' %></p>
       </header>
 
-      <form class="card-panel form-card z-depth-1" action="/ajouter_marque" method="post">
+      <form class="card-panel form-card z-depth-1" action="<%= typeof editing !== 'undefined' && editing ? '/modifier_marque/' + encodeURIComponent(item.documentId || item.id) : '/ajouter_marque' %>" method="post">
         <% if (error) { %>
           <p class="error-message" role="alert"><%= error %></p>
         <% } %>
         <div class="input-field">
           <i class="material-icons prefix">store</i>
-          <input id="Name" name="Name" type="text" maxlength="255" required />
+          <input id="Name" name="Name" type="text" maxlength="255" value="<%= typeof item !== 'undefined' && item ? item.Name || '' : '' %>" required />
           <label for="Name">Nom de la marque</label>
         </div>
         <div class="input-field">
           <i class="material-icons prefix">description</i>
-          <textarea id="Description" name="Description" class="materialize-textarea" maxlength="2000"></textarea>
+          <textarea id="Description" name="Description" class="materialize-textarea" maxlength="2000"><%= typeof item !== 'undefined' && item ? item.Description || '' : '' %></textarea>
           <label for="Description">Description (facultative)</label>
         </div>
         <div class="form-actions">
           <button class="btn waves-effect waves-light blue darken-3" type="submit">
-            Ajouter <i class="material-icons right">add</i>
+            <%= typeof editing !== 'undefined' && editing ? 'Modifier' : 'Ajouter' %>
+            <i class="material-icons right"><%= typeof editing !== 'undefined' && editing ? 'edit' : 'add' %></i>
           </button>
           <a class="btn-flat" href="/marque">Annuler</a>
         </div>

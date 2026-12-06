@@ -175,4 +175,123 @@ router.post('/ajouter_energie', async function(req, res) {
       })
 });
 
+router.get('/modifier_marque/:documentId', async function(req, res, next) {
+  try {
+    const response = await fetch(`${strapiUrl}/Marques/${req.params.documentId}?populate=*`);
+    const result = await response.json();
+    const item = result.data && (result.data.attributes || result.data);
+    if (!item) throw new Error('Marque introuvable.');
+    res.render('ajouter_marque', { error: null, item, editing: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/modifier_marque/:documentId', async function(req, res, next) {
+  try {
+    await fetch(`${strapiUrl}/Marques/${req.params.documentId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { Name: req.body.Name, Description: req.body.Description } })
+    });
+    res.redirect('/marque');
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/supprimer_marque/:documentId', async function(req, res, next) {
+  try {
+    await fetch(`${strapiUrl}/Marques/${req.params.documentId}`, { method: 'DELETE' });
+    res.redirect('/marque');
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/modifier_energie/:documentId', async function(req, res, next) {
+  try {
+    const response = await fetch(`${strapiUrl}/Energies/${req.params.documentId}?populate=*`);
+    const result = await response.json();
+    const item = result.data && (result.data.attributes || result.data);
+    if (!item) throw new Error('Énergie introuvable.');
+    res.render('ajouter_energie', { error: null, item, editing: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/modifier_energie/:documentId', async function(req, res, next) {
+  try {
+    await fetch(`${strapiUrl}/Energies/${req.params.documentId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { Name: req.body.Name, Description: req.body.Description } })
+    });
+    res.redirect('/energies');
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/supprimer_energie/:documentId', async function(req, res, next) {
+  try {
+    await fetch(`${strapiUrl}/Energies/${req.params.documentId}`, { method: 'DELETE' });
+    res.redirect('/energies');
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/modifier_voiture/:documentId', async function(req, res, next) {
+  try {
+    const [modelResponse, energyResponse, brandResponse] = await Promise.all([
+      fetch(`${strapiUrl}/Modeles/${req.params.documentId}?populate=*`),
+      fetch(`${strapiUrl}/Energies?populate=*`),
+      fetch(`${strapiUrl}/Marques?populate=*`)
+    ]);
+    const [modelResult, energyResult, brandResult] = await Promise.all([
+      modelResponse.json(),
+      energyResponse.json(),
+      brandResponse.json()
+    ]);
+    const item = modelResult.data && (modelResult.data.attributes || modelResult.data);
+    if (!item) throw new Error('Voiture introuvable.');
+    res.render('ajouter_voiture', {
+      brands: brandResult.data || [],
+      energies: energyResult.data || [],
+      item,
+      editing: true,
+      documentId: req.params.documentId,
+      error: null
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/modifier_voiture/:documentId', async function(req, res, next) {
+  try {
+    const { Name, marque, energies, Description } = req.body;
+    const energyIds = (Array.isArray(energies) ? energies : [energies]).filter(Boolean);
+    await fetch(`${strapiUrl}/Modeles/${req.params.documentId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { Name, marque: marque || null, energies: energyIds, Description } })
+    });
+    res.redirect('/modele');
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/supprimer_voiture/:documentId', async function(req, res, next) {
+  try {
+    await fetch(`${strapiUrl}/Modeles/${req.params.documentId}`, { method: 'DELETE' });
+    res.redirect('/modele');
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;

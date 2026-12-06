@@ -7,6 +7,25 @@ a {
   color: #00B7FF;
 }
 
+.card-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-action a,
+.card-action button {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+}
+
+.card-delete-form {
+  display: inline;
+  margin: 0;
+}
+
 .objects-page {
   min-height: 100vh;
   padding: 48px 24px 24px;
