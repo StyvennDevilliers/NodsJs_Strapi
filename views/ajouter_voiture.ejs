@@ -2,23 +2,17 @@
   // Garantit que les listes restent utilisables même si la route ne les fournit pas.
   const brandItems = Array.isArray(brands) ? brands : [];
   const energyItems = Array.isArray(energies) ? energies : [];
-  const isEditing = typeof editing !== 'undefined' && editing;
-  const currentItem = typeof item !== 'undefined' && item ? item : {};
+  const isEditing = editing;
+  const currentItem = item ? item : {};
 
-  const selectedBrand = currentItem.marque
-    ? currentItem.marque.data
-    : null;
-  const selectedBrandId = selectedBrand && !Array.isArray(selectedBrand)
-    ? selectedBrand.documentId
-    : null;
+  const selectedBrand = currentItem.marque;
+  const selectedBrandId = selectedBrand &&  selectedBrand.documentId;
 
   // Normalise les énergies liées en liste d'identifiants.
-  const selectedEnergies = currentItem.energies
-    ? (currentItem.energies.data !== undefined ? currentItem.energies.data : currentItem.energies)
-    : [];
+  const selectedEnergies = currentItem.energies;
   const selectedEnergyIds = (Array.isArray(selectedEnergies) ? selectedEnergies : [selectedEnergies])
     .filter(Boolean)
-    .map(energy => String(energy.documentId || energy.id));
+    .map(energy => String(energy.documentId));
 
 %>
 <%-include("header")%>
@@ -56,7 +50,7 @@
           <select id="marque" name="marque" required>
             <option value="" selected>Aucune marque</option>
             <% brandItems.forEach(brand => { %>
-              <option value="<%= brand.documentId %>" <%= selectedBrandId && String(selectedBrandId) === String(brand.documentId) ? 'selected' : '' %>><%= brand.Name || 'Marque sans nom' %></option>
+              <option value="<%= brand.documentId %>" <%= selectedBrandId %>><%= brand.Name%></option>
             <% }); %>
           </select>
           <label for="marque">Marque</label>
@@ -69,7 +63,7 @@
           <i class="material-icons prefix">local_gas_station</i>
           <select id="energies" name="energies" multiple required>
             <% energyItems.forEach(energy => { %>
-              <option value="<%= energy.documentId %>" <%= selectedEnergyIds.includes(String(energy.documentId)) ? 'selected' : '' %>><%= energy.Name || 'Énergie sans nom' %></option>
+              <option value="<%= energy.documentId %>" <%= selectedEnergyIds.includes(String(energy.documentId)) %>><%= energy.Name %></option>
             <% }); %>
           </select>
           <label for="energies">Énergies</label>

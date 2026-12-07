@@ -1,19 +1,17 @@
 <%
   const items = Array.isArray(models) ? models : [];
-  /* Strapi peut renvoyer une relation enveloppée dans 'data', seule ou en liste,
-  on normalise ces formes pour l'affichage.*/
+
+  //sert à récupérer et afficher le nom d’un ou plusieurs éléments liés
   const relationItems = value => {
     if (!value) return [];
-    const related = value.data !== undefined ? value.data : value;
-    const values = Array.isArray(related) ? related : [related];
-    return values.filter(Boolean).map(item => item.attributes || item);
+    const values = Array.isArray(value) ? value : [value];
+    return values.filter(Boolean);
   };
-
-  // Une relation peut contenir plusieurs éléments : on affiche leurs noms séparés par des virgules.
   const relationName = value => {
     const related = relationItems(value);
     return related.map(item => item.Name).join(', ');
   };
+
 %>
 <%-include("header")%>
   <body>
@@ -45,7 +43,7 @@
       <% if (items.length) { %>
         <section class="row" aria-label="Liste des voitures">
           <% items.forEach(model => {
-            const details = model.attributes || model;
+            const details = model;
             const brandName = relationName(details.marque);
             const energyNames = relationName(details.energies);
           %>
@@ -67,10 +65,10 @@
                   <% } %>
                 </div>
                 <div class="card-action">
-                  <a href="/modifier_voiture/<%=model.documentId%>" class="blue-text text-darken-3">
+                  <a href="/modifier_voiture/<%=details.documentId%>" class="blue-text text-darken-3">
                     <i class="material-icons left">edit</i>Modifier
                   </a>
-                  <form action="/supprimer_voiture/<%=model.documentId%>" method="post" class="card-delete-form" onsubmit="return confirm('Supprimer cette voiture ?');">
+                  <form action="/supprimer_voiture/<%=details.documentId%>" method="post" class="card-delete-form" onsubmit="return confirm('Supprimer cette voiture ?');">
                     <button type="submit" class="btn-flat red-text text-darken-1">
                       <i class="material-icons left">delete</i>Supprimer
                     </button>

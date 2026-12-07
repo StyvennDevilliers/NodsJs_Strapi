@@ -86,6 +86,8 @@ router.get('/ajouter_voiture', async function(req, res, next) {
     res.render('ajouter_voiture', {
       brands: brandResult.data,
       energies: energyResult.data,
+      item: null,
+      editing: false,
       error: null
     });
   } catch (error) {

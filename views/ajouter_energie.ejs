@@ -21,18 +21,18 @@ const currentItem = typeof item !== 'undefined' && item ;
         <p><%= isEditing ? 'Modifiez les informations de l’énergie.' : 'Ajoutez un type d’énergie à votre catalogue.' %></p>
       </header>
 
-      <form class="card-panel form-card z-depth-1" action="<%= isEditing ? '/modifier_energie/' + item.documentId || item.id : '/ajouter_energie' %>" method="post">
+      <form class="card-panel form-card z-depth-1" action="<%= isEditing ? '/modifier_energie/' + currentItem.documentId || currentItem.id : '/ajouter_energie' %>" method="post">
         <% if (error) { %>
           <p class="error-message" role="alert"><%= error %></p>
         <% } %>
         <div class="input-field">
           <i class="material-icons prefix">local_gas_station</i>
-          <input id="Name" name="Name" type="text" maxlength="255" value="<%= currentItem ? item.Name || '' : '' %>" required />
+          <input id="Name" name="Name" type="text" maxlength="255" value="<%= currentItem ? currentItem.Name || '' : '' %>" required />
           <label for="Name">Nom de l’énergie</label>
         </div>
           <div class="input-field">
             <i class="material-icons prefix">description</i>
-            <textarea id="Description" name="Description" class="materialize-textarea" maxlength="2000"><%= currentItem ? item.Description || '' : '' %></textarea>
+            <textarea id="Description" name="Description" class="materialize-textarea" maxlength="2000"><%= currentItem ? currentItem.Description || '' : '' %></textarea>
             <label for="Description">Description (facultative)</label>
           </div>
         <div class="form-actions">
