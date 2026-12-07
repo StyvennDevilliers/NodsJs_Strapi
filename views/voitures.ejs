@@ -1,14 +1,18 @@
 <%
   const items = Array.isArray(models) ? models : [];
+  /* Strapi peut renvoyer une relation enveloppée dans 'data', seule ou en liste,
+  on normalise ces formes pour l'affichage.*/
   const relationItems = value => {
     if (!value) return [];
     const related = value.data !== undefined ? value.data : value;
     const values = Array.isArray(related) ? related : [related];
     return values.filter(Boolean).map(item => item.attributes || item);
   };
+
+  // Une relation peut contenir plusieurs éléments : on affiche leurs noms séparés par des virgules.
   const relationName = value => {
     const related = relationItems(value);
-    return related.map(item => item.Name || 'Sans nom').join(', ');
+    return related.map(item => item.Name).join(', ');
   };
 %>
 <%-include("header")%>
@@ -50,7 +54,7 @@
                 <div class="card-content">
                   <div class="car-title">
                     <span class="car-icon" aria-hidden="true"><i class="material-icons">directions_car</i></span>
-                    <h2><%= details.Name || 'Modèle sans nom' %></h2>
+                    <h2><%= details.Name%></h2>
                   </div>
                   <% if (brandName) { %>
                     <p class="car-detail"><i class="material-icons" aria-hidden="true">store</i><span><%= brandName %></span></p>
@@ -63,10 +67,10 @@
                   <% } %>
                 </div>
                 <div class="card-action">
-                  <a href="/modifier_voiture/<%= encodeURIComponent(model.documentId || model.id) %>" class="blue-text text-darken-3">
+                  <a href="/modifier_voiture/<%=model.documentId%>" class="blue-text text-darken-3">
                     <i class="material-icons left">edit</i>Modifier
                   </a>
-                  <form action="/supprimer_voiture/<%= encodeURIComponent(model.documentId || model.id) %>" method="post" class="card-delete-form" onsubmit="return confirm('Supprimer cette voiture ?');">
+                  <form action="/supprimer_voiture/<%=model.documentId%>" method="post" class="card-delete-form" onsubmit="return confirm('Supprimer cette voiture ?');">
                     <button type="submit" class="btn-flat red-text text-darken-1">
                       <i class="material-icons left">delete</i>Supprimer
                     </button>

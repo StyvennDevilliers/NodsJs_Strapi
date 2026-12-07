@@ -37,17 +37,17 @@
                 <div class="card-content">
                   <span class="energy-icon" aria-hidden="true"><i class="material-icons">local_gas_station</i></span>
                   <div>
-                    <h2><%= energy.Name || 'Énergie sans nom' %></h2>
+                    <h2><%= energy.Name %></h2>
                     <% if (energy.Description) { %>
                       <p class="energy-description"><%= energy.Description %></p>
                     <% } %>
                   </div>
                 </div>
                 <div class="card-action">
-                  <a href="/modifier_energie/<%= encodeURIComponent(energy.documentId || energy.id) %>" class="blue-text text-darken-3">
+                  <a href="/modifier_energie/<%= energy.documentId%>" class="blue-text text-darken-3">
                     <i class="material-icons left">edit</i>Modifier
                   </a>
-                  <form action="/supprimer_energie/<%= encodeURIComponent(energy.documentId || energy.id) %>" method="post" class="card-delete-form" onsubmit="return confirm('Supprimer cette énergie ?');">
+                  <form action="/supprimer_energie/<%= energy.documentId %>" method="post" class="card-delete-form" onsubmit="return confirm('Supprimer cette énergie ?');">
                     <button type="submit" class="btn-flat red-text text-darken-1">
                       <i class="material-icons left">delete</i>Supprimer
                     </button>

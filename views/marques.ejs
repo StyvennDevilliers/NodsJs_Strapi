@@ -36,17 +36,17 @@
                 <div class="card-content">
                   <span class="brand-icon" aria-hidden="true"><i class="material-icons">store</i></span>
                   <div>
-                    <h2><%= brand.Name || 'Marque sans nom' %></h2>
+                    <h2><%= brand.Name%></h2>
                     <% if (brand.Description) { %>
                       <p class="brand-description"><%= brand.Description %></p>
                     <% } %>
                   </div>
                 </div>
                 <div class="card-action">
-                  <a href="/modifier_marque/<%= encodeURIComponent(brand.documentId || brand.id) %>" class="blue-text text-darken-3">
+                  <a href="/modifier_marque/<%= brand.documentId %>" class="blue-text text-darken-3">
                     <i class="material-icons left">edit</i>Modifier
                   </a>
-                  <form action="/supprimer_marque/<%= encodeURIComponent(brand.documentId || brand.id) %>" method="post" class="card-delete-form" onsubmit="return confirm('Supprimer cette marque ?');">
+                  <form action="/supprimer_marque/<%= brand.documentId %>" method="post" class="card-delete-form" onsubmit="return confirm('Supprimer cette marque ?');">
                     <button type="submit" class="btn-flat red-text text-darken-1">
                       <i class="material-icons left">delete</i>Supprimer
                     </button>

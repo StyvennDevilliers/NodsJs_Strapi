@@ -180,7 +180,6 @@ router.get('/modifier_marque/:documentId', async function(req, res, next) {
     const response = await fetch(`${strapiUrl}/Marques/${req.params.documentId}?populate=*`);
     const result = await response.json();
     const item = result.data && (result.data.attributes || result.data);
-    if (!item) throw new Error('Marque introuvable.');
     res.render('ajouter_marque', { error: null, item, editing: true });
   } catch (error) {
     next(error);
@@ -214,7 +213,6 @@ router.get('/modifier_energie/:documentId', async function(req, res, next) {
     const response = await fetch(`${strapiUrl}/Energies/${req.params.documentId}?populate=*`);
     const result = await response.json();
     const item = result.data && (result.data.attributes || result.data);
-    if (!item) throw new Error('Énergie introuvable.');
     res.render('ajouter_energie', { error: null, item, editing: true });
   } catch (error) {
     next(error);
@@ -256,7 +254,6 @@ router.get('/modifier_voiture/:documentId', async function(req, res, next) {
       brandResponse.json()
     ]);
     const item = modelResult.data && (modelResult.data.attributes || modelResult.data);
-    if (!item) throw new Error('Voiture introuvable.');
     res.render('ajouter_voiture', {
       brands: brandResult.data || [],
       energies: energyResult.data || [],

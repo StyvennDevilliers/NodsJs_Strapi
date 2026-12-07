@@ -1,6 +1,25 @@
 <%
+  // Garantit que les listes restent utilisables même si la route ne les fournit pas.
   const brandItems = Array.isArray(brands) ? brands : [];
   const energyItems = Array.isArray(energies) ? energies : [];
+  const isEditing = typeof editing !== 'undefined' && editing;
+  const currentItem = typeof item !== 'undefined' && item ? item : {};
+
+  const selectedBrand = currentItem.marque
+    ? currentItem.marque.data
+    : null;
+  const selectedBrandId = selectedBrand && !Array.isArray(selectedBrand)
+    ? selectedBrand.documentId
+    : null;
+
+  // Normalise les énergies liées en liste d'identifiants.
+  const selectedEnergies = currentItem.energies
+    ? (currentItem.energies.data !== undefined ? currentItem.energies.data : currentItem.energies)
+    : [];
+  const selectedEnergyIds = (Array.isArray(selectedEnergies) ? selectedEnergies : [selectedEnergies])
+    .filter(Boolean)
+    .map(energy => String(energy.documentId || energy.id));
+
 %>
 <%-include("header")%>
   <body>
@@ -17,18 +36,18 @@
 
     <main class="container page-content">
       <header class="page-heading">
-        <h1><%= typeof editing !== 'undefined' && editing ? 'Modifier la voiture' : 'Ajouter une voiture' %></h1>
-        <p><%= typeof editing !== 'undefined' && editing ? 'Modifiez les informations du modèle.' : 'Renseignez le modèle et ses informations.' %></p>
+        <h1><%= isEditing ? 'Modifier la voiture' : 'Ajouter une voiture' %></h1>
+        <p><%= isEditing ? 'Modifiez les informations du modèle.' : 'Renseignez le modèle et ses informations.' %></p>
       </header>
 
-      <form class="card-panel form-card z-depth-1" action="<%= typeof editing !== 'undefined' && editing ? '/modifier_voiture/' + encodeURIComponent(documentId) : '/ajouter_voiture' %>" method="post">
+      <form class="card-panel form-card z-depth-1" action="<%= isEditing ? '/modifier_voiture/' + documentId : '/ajouter_voiture' %>" method="post">
         <% if (error) { %>
           <p class="error-message" role="alert"><%= error %></p>
         <% } %>
 
         <div class="input-field">
           <i class="material-icons prefix">directions_car</i>
-          <input id="Name" name="Name" type="text" maxlength="255" value="<%= typeof item !== 'undefined' && item ? item.Name || '' : '' %>" required />
+          <input id="Name" name="Name" type="text" maxlength="255" value="<%= currentItem.Name || '' %>" required />
           <label for="Name">Nom du modèle</label>
         </div>
 
@@ -36,17 +55,8 @@
           <i class="material-icons prefix">store</i>
           <select id="marque" name="marque" required>
             <option value="" selected>Aucune marque</option>
-            <% brandItems.forEach(brand => {
-              const details = brand;
-              const identifier = details.documentId;
-              const selectedBrand = typeof item !== 'undefined' && item && item.marque
-                ? (item.marque.data || item.marque)
-                : null;
-              const selectedBrandId = selectedBrand && !Array.isArray(selectedBrand)
-                ? (selectedBrand.documentId || selectedBrand.id)
-                : null;
-            %>
-                <option value="<%= identifier %>" <%= selectedBrandId && String(selectedBrandId) === String(identifier) ? 'selected' : '' %>><%= details.Name || 'Marque sans nom' %></option>
+            <% brandItems.forEach(brand => { %>
+              <option value="<%= brand.documentId %>" <%= selectedBrandId && String(selectedBrandId) === String(brand.documentId) ? 'selected' : '' %>><%= brand.Name || 'Marque sans nom' %></option>
             <% }); %>
           </select>
           <label for="marque">Marque</label>
@@ -58,17 +68,8 @@
         <div class="input-field">
           <i class="material-icons prefix">local_gas_station</i>
           <select id="energies" name="energies" multiple required>
-            <% energyItems.forEach(energy => {
-              const details = energy;
-              const identifier = energy.documentId;
-              const selectedEnergies = typeof item !== 'undefined' && item && item.energies
-                ? (item.energies.data !== undefined ? item.energies.data : item.energies)
-                : [];
-              const selectedIds = (Array.isArray(selectedEnergies) ? selectedEnergies : [selectedEnergies])
-                .filter(Boolean)
-                .map(selected => selected.documentId || selected.id);
-            %>
-                <option value="<%= identifier %>" <%= selectedIds.map(String).includes(String(identifier)) ? 'selected' : '' %>><%= details.Name || 'Énergie sans nom' %></option>
+            <% energyItems.forEach(energy => { %>
+              <option value="<%= energy.documentId %>" <%= selectedEnergyIds.includes(String(energy.documentId)) ? 'selected' : '' %>><%= energy.Name || 'Énergie sans nom' %></option>
             <% }); %>
           </select>
           <label for="energies">Énergies</label>
@@ -79,14 +80,14 @@
 
         <div class="input-field">
           <i class="material-icons prefix">description</i>
-          <textarea id="Description" name="Description" class="materialize-textarea" maxlength="2000"><%= typeof item !== 'undefined' && item ? item.Description || '' : '' %></textarea>
+          <textarea id="Description" name="Description" class="materialize-textarea" maxlength="2000"><%= currentItem.Description || '' %></textarea>
           <label for="Description">Description (facultative)</label>
         </div>
 
         <div class="form-actions">
           <button class="btn waves-effect waves-light blue darken-3" type="submit">
-            <%= typeof editing !== 'undefined' && editing ? 'Modifier' : 'Ajouter' %>
-            <i class="material-icons right"><%= typeof editing !== 'undefined' && editing ? 'edit' : 'add' %></i>
+            <%= isEditing ? 'Modifier' : 'Ajouter' %>
+            <i class="material-icons right"><%= isEditing ? 'edit' : 'add' %></i>
           </button>
           <a class="btn-flat" href="/modele">Annuler</a>
         </div>
